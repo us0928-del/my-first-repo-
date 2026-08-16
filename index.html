@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 안전점검 보고서 열람 시스템</title>
+  <style>
+    :root {
+      --primary-color: #1a365d;
+      --secondary-color: #2b6cb0;
+      --bg-color: #f7fafc;
+      --card-bg: #ffffff;
+      --text-main: #2d3748;
+      --text-muted: #718096;
+      --border-color: #e2e8f0;
+      --highlight: #ecc94b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .search-section {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--secondary-color);
+    }
+
+    .status-bar {
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .status-bar span {
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border-color);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--bg-color);
+    }
+
+    .badge {
+      background-color: var(--primary-color);
+      color: white;
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      color: var(--primary-color);
+    }
+
+    .card-body {
+      color: var(--text-main);
+      white-space: pre-line;
+      word-break: keep-all;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 3rem 1rem;
+      background: var(--card-bg);
+      border-radius: 8px;
+      border: 1px dashed var(--border-color);
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>2026 안전점검 보고서 열람 시스템</h1>
+    <p>행정안전부 안전관리과 내부 업무 참조용</p>
+  </header>
+
+  <section class="search-section">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="검색할 키워드를 입력하세요 (예: 집행률, 권혁수, 지적사항)" autocomplete="off">
+    </div>
+    <div class="status-bar">
+      총 <span id="resultCount">0</span>개의 장이 검색되었습니다.
+    </div>
+  </section>
+
+  <main class="card-list" id="cardList">
+    <!-- 보고서 카드가 렌더링되는 영역 -->
+  </main>
+</div>
+
+<script>
+  // 2026 안전점검 보고서 데이터 (장데이터.json 대응)
+  const reportData = [
+    {
+      "장": "1",
+      "제목": "개요",
+      "본문": "본 보고서는 행정안전부 안전정책총괄과가 2026년 상반기 실시한 종합 안전점검 결과를 정리한 자료다.\n\n총 점검 건수는 **450건**이며, 지적사항 **120건** 중 시정 완료율은 **85%**이다. 예산 집행률은 **92%**, 총괄책임자는 **권혁수** 안전정책총괄과장이다."
+    },
+    {
+      "장": "2",
+      "제목": "분야별 결과",
+      "본문": "분야별 점검은 시설안전·교통안전·재난안전·산업안전 4개 분야로 진행됐다. 분야별 총합은 **450건**과 일치한다.\n\n지적사항 **115건** 중 80% 이상이 1분기 내 시정되었으며, 누적 시정 완료율은 **85%**으로 집계됐다."
+    },
+    {
+      "장": "3",
+      "제목": "예산 운용",
+      "본문": "상반기 예산 집행률 **90%**은 전년 동기 대비 5%p 상승한 수치다. 총괄 운영은 **권혁수** 과장이 직접 주재했고, 분기별 점검회의 5회를 개최했다."
+    },
+    {
+      "장": "4",
+      "제목": "향후 계획",
+      "본문": "상반기 실적을 되짚어 보면, 총 점검 건수는 **440건**으로 마감됐고 시정 완료율은 **82%**로 집계됐다.\n\n이를 바탕으로 하반기에는 미시정 과제 해소와 취약 분야 재점검을 중심으로 점검 체계를 보강할 계획이다."
+    },
+    {
+      "장": "5",
+      "제목": "결론",
+      "본문": "행정안전부 안전정책총괄과는 2026년 상반기 동안 **450건**의 안전점검을 차질 없이 완료했다. 총괄 책임은 **권혁주** 과장이 맡았으며, 향후에도 분기별 점검 체계를 강화한다."
+    }
+  ];
+
+  // 마크다운 볼드(**text**)를 HTML <strong> 태그로 변환
+  function parseMarkdown(text) {
+    return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  }
+
+  // 카드 렌더링 함수
+  function renderCards(data) {
+    const cardList = document.getElementById('cardList');
+    const resultCount = document.getElementById('resultCount');
+    
+    resultCount.textContent = data.length;
+    cardList.innerHTML = '';
+
+    if (data.length === 0) {
+      cardList.innerHTML = '<div class="no-results">검색 조건에 일치하는 장이 없습니다.</div>';
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="badge">제 ${item.장} 장</span>
+          <h2 class="card-title">${item.제목}</h2>
+        </div>
+        <div class="card-body">${parseMarkdown(item.본문)}</div>
+      `;
+      cardList.appendChild(card);
+    });
+  }
+
+  // 검색 필터링 핸들러
+  function handleSearch() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    
+    if (!query) {
+      renderCards(reportData);
+      return;
+    }
+
+    const filtered = reportData.filter(item => {
+      const titleMatch = item.제목.toLowerCase().includes(query);
+      const bodyMatch = item.본문.toLowerCase().includes(query);
+      const chapterMatch = item.장.includes(query);
+      return titleMatch || bodyMatch || chapterMatch;
+    });
+
+    renderCards(filtered);
+  }
+
+  // 초기 로드 이벤트 바인딩
+  document.addEventListener('DOMContentLoaded', () => {
+    renderCards(reportData);
+    document.getElementById('searchInput').addEventListener('input', handleSearch);
+  });
+</script>
+
+</body>
+</html>
